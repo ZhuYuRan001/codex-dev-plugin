@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "requirement-driven-dev",
+  "version": "1.1.0",
+  "description": "Plan, test, implement and review traceable requirements across releases. 需求分析、测试驱动开发、独立验收与跨版本追踪。",
+  "keywords": ["requirements", "bdd", "atdd", "tdd", "qa", "code-review"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Requirement Driven Dev",
+        "shortDescription": "从需求分析到交付，追踪每项需求的实现和验证依据。",
+        "longDescription": "分析 PRD 与历史变更，设计用例，按需执行 TDD，检查代码改动和遗留逻辑，并在新会话中恢复进度。",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "查看当前版本的需求进度，列出阻塞和待验证项。",
+          "从前端视角分析需求并生成验收用例。",
+          "审查本次改动是否遗漏历史限制或增加未经确认的行为。"
+        ]
+      }
+    }
+  }
+}

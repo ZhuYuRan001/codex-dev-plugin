@@ -1,0 +1,6 @@
+# Codex (OpenAI) UI metadata — optional. Claude and other agents ignore this file;
+# they only read the `name` / `description` frontmatter in SKILL.md.
+interface:
+  display_name: "Requirement Dev Advisor"
+  short_description: "把 Wiki/PRD 需求拆解为可追溯的需求总结与 Coding Agent 开发指南"
+  default_prompt: "用 $requirement-dev-advisor 分析这份需求：<Wiki URL 或文档>，视角：frontend"

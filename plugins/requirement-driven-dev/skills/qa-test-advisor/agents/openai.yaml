@@ -1,0 +1,4 @@
+interface:
+  display_name: "QA Test Advisor"
+  short_description: "根据需求设计验收用例、执行独立验证和回归、比对正式 QA 用例"
+  default_prompt: "使用 $qa-test-advisor 按本次需求设计有依据的自测用例，列出覆盖缺口。"

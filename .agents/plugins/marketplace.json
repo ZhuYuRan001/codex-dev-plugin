@@ -1,0 +1,11 @@
+{
+  "name": "requirement-tools",
+  "plugins": [
+    {
+      "name": "requirement-driven-dev",
+      "source": { "source": "local", "path": "./plugins/requirement-driven-dev" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

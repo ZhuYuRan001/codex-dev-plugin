@@ -1,0 +1,4 @@
+interface:
+  display_name: "Requirement Dev Executor"
+  short_description: "根据已确认的需求和计划执行开发、自测与历史规则变更验证"
+  default_prompt: "使用 $requirement-dev-executor 按指定需求实施并验证，保留原有独立业务约束。"

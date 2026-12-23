@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Requirement Driven Dev 1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion","version","perspective","requirements"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "version": {"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]*$"},
+    "perspective": {"enum":["frontend","backend","fullstack"]},
+    "requirements": {"type":"array","items":{"$ref":"#/$defs/requirement"}}
+  },
+  "$defs": {
+    "text":{"type":"string","pattern":"\\S"},
+    "ac":{"type":"string","pattern":"^AC-\\d{3,}$"},
+    "tc":{"type":"string","pattern":"^TC-\\d{3,}$"},
+    "analysis":{"enum":["CONFIRMED","PROVISIONAL","BLOCKED","REMOVED"]},
+    "progress":{"enum":["PENDING","COMPLETED"]},
+    "verdict":{"enum":["PENDING","PASSED","FAILED","BLOCKED"]},
+    "snapshot":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "strategy":{
+      "type":"object","additionalProperties":false,
+      "required":["analysis","behavior","acceptance","development","reason"],
+      "properties":{
+        "analysis":{"enum":["light","standard"]},
+        "behavior":{"enum":["plain","bdd"]},
+        "acceptance":{"enum":["basic","atdd"]},
+        "development":{"enum":["minimal","standard","tdd"]},
+        "reason":{"$ref":"#/$defs/text"}
+      }
+    },
+    "event":{
+      "type":"object","additionalProperties":false,"required":["phase","command","evidence"],
+      "properties":{
+        "phase":{"enum":["red","green","regression"]},
+        "ac":{"$ref":"#/$defs/ac"},
+        "command":{"$ref":"#/$defs/text"},
+        "evidence":{"$ref":"#/$defs/text"}
+      },
+      "if":{"properties":{"phase":{"const":"regression"}}},
+      "then":{"not":{"required":["ac"]}},"else":{"required":["ac"]}
+    },
+    "criterion":{
+      "type":"object","additionalProperties":false,"required":["id","expected","source"],
+      "properties":{"id":{"$ref":"#/$defs/ac"},"given":{"$ref":"#/$defs/text"},"when":{"$ref":"#/$defs/text"},"expected":{"$ref":"#/$defs/text"},"source":{"$ref":"#/$defs/text"}}
+    },
+    "case":{
+      "type":"object","additionalProperties":false,"required":["id","ac","steps","expected"],
+      "properties":{"id":{"$ref":"#/$defs/tc"},"ac":{"$ref":"#/$defs/ac"},"steps":{"$ref":"#/$defs/text"},"expected":{"$ref":"#/$defs/text"}}
+    },
+    "file":{
+      "type":"object","additionalProperties":false,"required":["ac","path","symbol"],
+      "properties":{"ac":{"$ref":"#/$defs/ac"},"path":{"$ref":"#/$defs/text"},"symbol":{"$ref":"#/$defs/text"},"deleted":{"type":"boolean"}}
+    },
+    "result":{
+      "type":"object","additionalProperties":false,"required":["id","status","evidence"],
+      "properties":{"id":{"$ref":"#/$defs/tc"},"status":{"enum":["PASS","FAIL","BLOCKED","NOT_RUN"]},"evidence":{"$ref":"#/$defs/text"}}
+    },
+    "requirement":{
+      "type":"object","additionalProperties":false,
+      "required":["id","title","changeType","analysis","relatedRequirements","blockingQuestions","criteria","cases","files","results","stages","snapshots"],
+      "allOf":[
+        {
+          "if":{"required":["strategy"],"properties":{"strategy":{"properties":{"behavior":{"const":"bdd"}}}}},
+          "then":{"properties":{"criteria":{"items":{"required":["given","when"]}}}},
+          "else":{"properties":{"criteria":{"items":{"not":{"anyOf":[{"required":["given"]},{"required":["when"]}]}}}}}
+        },
+        {
+          "if":{"required":["strategy"],"properties":{"strategy":{"properties":{"development":{"const":"tdd"}}},"files":{"minItems":1}}},
+          "then":{"required":["tdd"]},"else":{"not":{"required":["tdd"]}}
+        },
+        {
+          "if":{"required":["strategy"],"properties":{"strategy":{"properties":{"acceptance":{"const":"atdd"}}},"files":{"minItems":1}}},
+          "then":{"properties":{"cases":{"minItems":1}}}
+        }
+      ],
+      "properties":{
+        "id":{"type":"string","pattern":"^REQ-\\d{3,}$"},
+        "title":{"$ref":"#/$defs/text"},
+        "strategy":{"$ref":"#/$defs/strategy"},
+        "tdd":{"type":"array","minItems":3,"items":{"$ref":"#/$defs/event"}},
+        "changeType":{"enum":["ADD","MODIFY","REMOVE","REPLACE","FIX"]},
+        "analysis":{"$ref":"#/$defs/analysis"},
+        "relatedRequirements":{"type":"array","items":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]*/REQ-\\d{3,}$"}},
+        "blockingQuestions":{"type":"array","items":{"type":"string","pattern":"^Q-\\d{3,}$"}},
+        "criteria":{"type":"array","items":{"$ref":"#/$defs/criterion"}},
+        "cases":{"type":"array","items":{"$ref":"#/$defs/case"}},
+        "files":{"type":"array","items":{"$ref":"#/$defs/file"}},
+        "results":{"type":"array","items":{"$ref":"#/$defs/result"}},
+        "stages":{
+          "type":"object","additionalProperties":false,"required":["analysis","qaDesign","development","qaExecution","review"],
+          "properties":{
+            "analysis":{"$ref":"#/$defs/analysis"},
+            "qaDesign":{"$ref":"#/$defs/progress"},
+            "development":{"$ref":"#/$defs/progress"},
+            "qaExecution":{"$ref":"#/$defs/verdict"},
+            "review":{"$ref":"#/$defs/verdict"}
+          }
+        },
+        "snapshots":{
+          "type":"object","additionalProperties":false,"required":["analysis"],
+          "properties":{
+            "analysis":{"$ref":"#/$defs/snapshot"},
+            "qaDesign":{"$ref":"#/$defs/snapshot"},
+            "development":{"$ref":"#/$defs/snapshot"},
+            "qaExecution":{"$ref":"#/$defs/snapshot"},
+            "review":{"$ref":"#/$defs/snapshot"}
+          }
+        }
+      }
+    }
+  }
+}
